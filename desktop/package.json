@@ -1,0 +1,24 @@
+{
+  "name": "blognote-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.kingding520.blognote",
+    "productName": "博客",
+    "directories": { "output": "../release" },
+    "files": ["main.cjs", "server.cjs", "package.json"],
+    "extraResources": [{ "from": "../dist-desktop", "to": "site" }],
+    "win": { "target": ["portable", "nsis"], "signAndEditExecutable": false },
+    "portable": { "artifactName": "Blog-${version}-portable.${ext}" },
+    "nsis": { "artifactName": "Blog-${version}-setup.${ext}", "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}

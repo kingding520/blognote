@@ -15,6 +15,26 @@ npm run dev
 
 运行 `npm run build` 可生成 `dist/` 静态文件。
 
+## 桌面使用
+
+桌面版使用 Electron 独立窗口，内置文章、任务清单和本地静态服务。打开应用即可阅读，关闭全部窗口后服务随程序退出，不需要手动启动网站。支持刷新、缩放、全屏和单实例运行。
+
+本次已生成 `release/Blog-1.0.0-desktop.zip`：解压后双击 `win-unpacked/博客.exe`。运行时请保留该目录中的所有文件。该版本无需安装 Node.js；它已通过实际桌面页面加载测试。安装版和单文件便携版仍需下载 NSIS 组件后使用以下命令生成。
+
+若要制作无需项目文件和 Node.js 的便携 `.exe`，在可以连接 npm 的环境中执行：
+
+```bash
+npm ci
+npm ci --prefix desktop
+npm run desktop:package
+```
+
+生成文件位于 `release/`：`Blog-1.0.0-setup.exe` 是安装程序，可创建桌面快捷方式；`Blog-1.0.0-portable.exe` 可直接双击。安装后的应用不需要 Node.js，也不需要项目目录。打包会把当时的文章和任务放入应用；更新内容后需要重新打包。
+
+本地调试运行 `npm run desktop:start`。也可双击 [启动博客.cmd](desktop/启动博客.cmd) 启动已构建的桌面版；更新 Markdown 后先运行 `npm run desktop:build`。桌面网页输出到 `dist-desktop/`，GitHub Pages 仍使用 `dist/`，两种构建互不覆盖。
+
+桌面版使用 `http://localhost:4321`，运行时请勿同时启动占用此端口的开发服务器。Google 日历的授权来源需包含该地址；如果 Google 拒绝内嵌窗口授权，请在浏览器打开同一地址连接日历。浏览器和桌面窗口使用各自的登录状态。
+
 ## 写文章
 
 在 `src/content/posts/` 新增 `.md` 文件。文件顶部填写：

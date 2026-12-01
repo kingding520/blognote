@@ -9,11 +9,13 @@ import { remarkUseSiteMermaidTheme } from './scripts/normalize-mermaid.mjs';
 await preparePosts();
 
 const repository = process.env.GITHUB_REPOSITORY?.split('/')[1];
-const base = repository && !repository.endsWith('.github.io') ? `/${repository}` : '/';
+const desktop = process.env.BLOG_DESKTOP === '1';
+const base = !desktop && repository && !repository.endsWith('.github.io') ? `/${repository}` : '/';
 
 export default defineConfig({
   site: process.env.SITE_URL || 'https://example.com',
   base,
+  outDir: desktop ? './dist-desktop' : './dist',
   trailingSlash: 'always',
   markdown: {
     processor: unified({

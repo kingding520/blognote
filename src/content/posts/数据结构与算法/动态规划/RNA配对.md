@@ -17,5 +17,19 @@ A对U，G对C。单链成环。
 $OPT(i,j)$表示从$\{b_i,b_{i+1},\cdots, b_j\}$的配对个数
 1. case1   $j-i <4$短拐角，$OTP(i,j)=0$
 2. case2   $b_j$不包含在一个配对，$OTP(i,j)=OTP(i,j-1)$
-3. case3   $b_t$与$b_j$配对其中$i < t< j-4$, $OTP=1+\max {OPT(i,t-1),OTP(t+1,j)}$
+3. case3   $b_t$与$b_j$配对其中$i < t< j-4$, $OTP=1+\max_t \{OPT(i,t-1)+OTP(t+1,j)\}$
+
+$$
+OPT(i, j) = 
+\begin{cases} 
+0, & j \le i + 4 \\
+\max_t 
+\begin{cases} 
+OPT(i, j - 1), & b_j \text{ doesn't match} \\
+1 + OPT(i, t - 1) + OPT(t + 1, j - 1), & b_j \text{ matches } b_t 
+\end{cases}
+\end{cases}
+$$
+
 ## 复杂度
+## 代码

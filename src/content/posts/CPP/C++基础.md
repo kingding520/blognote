@@ -2,7 +2,7 @@
 title: c++
 description: 基础
 date: 2026-11-18
-category: "C++"
+category: "CPP"
 tags: []
 draft: false
 ---
