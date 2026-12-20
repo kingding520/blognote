@@ -31,9 +31,10 @@ const base = import.meta.env.BASE_URL;
         container.className = 'mermaid-diagram';
         container.setAttribute('role', 'img');
         container.setAttribute('aria-label', 'Mermaid 图');
-        container.hidden = true;
+        container.textContent = '图表加载中';
+        pre.hidden = true;
         pre.after(container);
-        return { pre, container, source: pre.textContent || '' };
+        return { pre, container, source: pre.textContent || '', visible: false, theme: '' };
       });
       if (diagrams.length) {
         const controller = new AbortController();
@@ -41,9 +42,12 @@ const base = import.meta.env.BASE_URL;
         let renderNumber = 0;
         let pending = Promise.resolve();
         const renderDiagrams = async () => {
+          const light = document.documentElement.dataset.theme === 'light';
+          const theme = light ? 'light' : 'dark';
+          const targets = diagrams.filter((diagram) => diagram.visible && diagram.theme !== theme);
+          if (!targets.length) return;
           const mermaid = (await import('mermaid')).default;
           if (controller.signal.aborted) return;
-          const light = document.documentElement.dataset.theme === 'light';
           mermaid.initialize({
             startOnLoad: false,
             securityLevel: 'strict',
@@ -68,14 +72,17 @@ const base = import.meta.env.BASE_URL;
               edgeLabelBackground: '#29272e',
             },
           });
-          for (const diagram of diagrams) {
+          for (const diagram of targets) {
             if (controller.signal.aborted) return;
+            if (!diagram.visible) continue;
+            await new Promise<void>((resolve) => setTimeout(resolve, 0));
             try {
               const { svg } = await mermaid.render(`blog-mermaid-${++renderNumber}`, diagram.source);
               if (controller.signal.aborted) return;
               diagram.container.innerHTML = svg;
               diagram.container.hidden = false;
               diagram.pre.hidden = true;
+              diagram.theme = theme;
             } catch (error) {
               diagram.container.hidden = true;
               diagram.pre.hidden = false;
@@ -83,33 +90,29 @@ const base = import.meta.env.BASE_URL;
             }
           }
         };
-        const scheduleRender = () => { pending = pending.then(renderDiagrams).catch((error) => console.error('Mermaid 加载失败', error)); };
-        scheduleRender();
+        let queued = false;
+        const scheduleRender = () => {
+          if (queued) return;
+          queued = true;
+          pending = pending.then(async () => { queued = false; await renderDiagrams(); }).catch((error) => console.error('Mermaid 加载失败', error));
+        };
+        const viewport = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            const diagram = diagrams.find((item) => item.container === entry.target);
+            if (diagram) diagram.visible = entry.isIntersecting;
+          }
+          scheduleRender();
+        }, { rootMargin: '400px' });
+        diagrams.forEach((diagram) => viewport.observe(diagram.container));
         const observer = new MutationObserver(() => scheduleRender());
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-        controller.signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+        controller.signal.addEventListener('abort', () => { observer.disconnect(); viewport.disconnect(); }, { once: true });
       }
-      document.querySelectorAll<HTMLElement>('.article-page .prose pre').forEach((pre) => {
-        if (pre.dataset.language === 'mermaid') return;
-        if (pre.parentElement?.classList.contains('code-block')) return;
-        const wrapper = document.createElement('div');
-        wrapper.className = 'code-block';
-        pre.parentNode?.insertBefore(wrapper, pre);
-        wrapper.append(pre);
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'code-copy';
-        button.setAttribute('aria-label', '复制代码');
-        button.title = '复制代码';
-        const icon = document.createElement('span');
-        icon.className = 'material-symbols-outlined';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = 'content_copy';
-        button.append(icon);
-        wrapper.append(button);
-
-        button.addEventListener('click', async () => {
+      document.querySelector('.article-page .prose')?.addEventListener('click', async (event) => {
+        const button = (event.target as Element).closest<HTMLButtonElement>('.code-copy');
+        const pre = button?.parentElement?.querySelector('pre');
+        const icon = button?.querySelector('span');
+        if (!button || !pre || !icon) return;
           try {
             await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent ?? '');
             icon.textContent = 'check';
@@ -125,7 +128,6 @@ const base = import.meta.env.BASE_URL;
             button.setAttribute('aria-label', '复制代码');
             button.title = '复制代码';
           }, 1800);
-        });
       });
     });
   </script>

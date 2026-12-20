@@ -100,6 +100,10 @@
 .mermaid-diagram { max-width: 100%; overflow-x: auto; margin: 24px 0; padding: 20px; border-radius: 24px; background: var(--surface-high); text-align: center; }
 .mermaid-diagram[hidden] { display: none; }
 .mermaid-diagram svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.article-section { content-visibility: auto; contain-intrinsic-size: auto 500px; display: flow-root; }
+.article-section:has(:target) { content-visibility: visible; }
+.toc-link { content-visibility: auto; contain-intrinsic-size: auto 36px; }
+.prose img { height: auto; }
 @media (max-width: 600px) {
   .site-search-form { flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
   .site-search-date { width: 100%; padding: 9px 0 0; border-left: 0; border-top: 1px solid var(--line); }

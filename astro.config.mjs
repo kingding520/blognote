@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 import { remarkUseSiteMermaidTheme } from './scripts/normalize-mermaid.mjs';
+import { rehypeOptimizeArticles } from './scripts/optimize-articles.mjs';
 
 await preparePosts();
 
@@ -20,7 +21,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkUseSiteMermaidTheme],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeOptimizeArticles],
     }),
   },
   vite: {
