@@ -256,4 +256,25 @@ C c;        // true
 A* p;       // true
 A* q = &c;  // true
 ```
+- A 包含纯虚函数，是抽象类。
+- B 没有实现纯虚函数，仍然是抽象类。
+- C 实现了纯虚函数，可以创建对象。
+```cpp
+class A {
+public:
+    virtual void f() = 0;
+    virtual void g() = 0;
+};
 
+class B : public A {
+public:
+    void f() override {
+        cout << "B";
+    }
+};
+
+int main() {
+    B b;
+}
+```
+不能编译，A仍是抽象类

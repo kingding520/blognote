@@ -6,3 +6,15 @@ category: "CPP"
 tags: []
 draft: false
 ---
+# 名称空间
+```cpp
+namespace N{
+
+}
+```
+# using
+using A::x;
+声明引入x
+using namespace A;
+声明引入A中所有
+
