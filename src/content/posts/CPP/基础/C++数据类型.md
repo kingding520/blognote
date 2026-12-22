@@ -1,9 +1,9 @@
 ---
-title: c++
+title: 数据类型
 description: 基础
 date: 2026-11-18
 category: "CPP"
-tags: []
+tags: [C++基础]
 draft: false
 ---
 # 输入输出流

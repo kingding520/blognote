@@ -1,9 +1,9 @@
 ---
-title: 文章标题
+title: 内存管理
 description: 文章摘要
 date: 2026-11-18
 category: "CPP"
-tags: []
+tags: [C++基础]
 draft: false
 ---
 # new、delete
